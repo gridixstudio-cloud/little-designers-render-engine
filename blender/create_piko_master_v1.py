@@ -80,12 +80,12 @@ def main():
     bpy.ops.object.select_all(action="SELECT")
     bpy.ops.object.delete(use_global=False)
 
-    skin = mat("Piko | warm peach skin", (0.96, 0.69, 0.53))
-    hair = mat("Piko | chestnut brown hair", (0.19, 0.075, 0.035))
+    skin = mat("Piko | warm peach skin", (1.0, 0.78, 0.66))
+    hair = mat("Piko | chestnut brown hair", (0.14, 0.052, 0.025))
     hair_hi = mat("Piko | warm hair highlights", (0.30, 0.13, 0.065))
-    shirt = mat("Piko | pale aqua shirt", (0.57, 0.79, 0.76))
-    apron = mat("Piko | warm ivory apron", (0.94, 0.88, 0.73))
-    apron_edge = mat("Piko | apron seam", (0.82, 0.74, 0.59))
+    shirt = mat("Piko | pale aqua shirt", (0.64, 0.84, 0.81))
+    apron = mat("Piko | warm ivory apron", (0.98, 0.93, 0.82))
+    apron_edge = mat("Piko | apron seam", (0.88, 0.81, 0.68))
     shorts = mat("Piko | charcoal shorts", (0.20, 0.23, 0.24))
     shoes = mat("Piko | black shoes", (0.055, 0.06, 0.065))
     white = mat("Piko | eye whites", (1.0, 0.98, 0.92))
@@ -129,7 +129,7 @@ def main():
         [(0.58,-0.22,3.20),(0.82,-0.19,3.35),(0.91,-0.08,3.48)]
     ]
     for i, pts in enumerate(locks):
-        curve_lock("Sculpted fringe lock %02d" % i, pts, 0.115 if i < 4 else 0.09, hair if i%2==0 else hair_hi).parent = root
+        curve_lock("Sculpted fringe lock %02d" % i, pts, 0.075 if i < 4 else 0.065, hair if i%2==0 else hair_hi).parent = root
     # Side/back layered locks to preserve silhouette beyond the front view.
     for side in (-1,1):
         for j in range(3):
@@ -178,24 +178,26 @@ def main():
     scene=bpy.context.scene
     scene.render.engine="BLENDER_WORKBENCH"
     scene.display.shading.light="STUDIO"
+    scene.display.shading.studio_light="paint.sl"
+    scene.display.shading.show_specular_highlight=True
     scene.display.shading.color_type="MATERIAL"
     scene.display.shading.show_shadows=True
     scene.display.shading.show_cavity=True
     scene.display.shading.cavity_type="BOTH"
-    scene.render.resolution_x=720
-    scene.render.resolution_y=960
+    scene.render.resolution_x=900
+    scene.render.resolution_y=1200
     scene.render.resolution_percentage=100
     scene.render.image_settings.file_format="PNG"
-    scene.render.filepath=os.path.join(out,"piko-character-v1.png")
+    scene.render.filepath=os.path.join(out,"piko-character-v2.png")
     scene.camera.data.lens=50
     scene.render.film_transparent=False
     scene.world.color=(0.8,0.8,0.8)
 
     # Save editable Blender project and a front-view review render.
-    bpy.ops.wm.save_as_mainfile(filepath=os.path.join(out,"piko-character-v1.blend"))
+    bpy.ops.wm.save_as_mainfile(filepath=os.path.join(out,"piko-character-v2.blend"))
     scene.frame_set(1)
     bpy.ops.render.render(write_still=True)
-    print("PIKO_V1_DONE: "+out)
+    print("PIKO_V2_DONE: "+out)
 
 
 if __name__=="__main__":
