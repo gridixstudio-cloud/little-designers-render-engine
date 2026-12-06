@@ -1,0 +1,52 @@
+name: Renderer Prototype
+
+on:
+  workflow_dispatch:
+    inputs:
+      duration:
+        description: "Prototype duration in seconds (5-10)"
+        required: true
+        default: "8"
+        type: choice
+        options:
+          - "5"
+          - "8"
+          - "10"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: renderer-prototype
+  cancel-in-progress: false
+
+jobs:
+  render-and-qc:
+    # Manual only. Verify runner eligibility and account billing before starting.
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Blender and FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y blender ffmpeg
+
+      - name: Render procedural Piko blockout
+        run: |
+          mkdir -p renders
+          blender --background --python blender/create_piko_prototype.py -- --output renders/piko-prototype.mp4 --seconds "${{ inputs.duration }}"
+
+      - name: Run QC (upload is intentionally not implemented)
+        run: |
+          python3 scripts/qc_video.py renders/piko-prototype.mp4 --min-seconds 5 --max-seconds 10 --width 720 --height 1280
+
+      - name: Upload prototype artifact only after QC passes
+        uses: actions/upload-artifact@v4
+        with:
+          name: piko-render-prototype
+          path: renders/piko-prototype.mp4
+          if-no-files-found: error
+          retention-days: 1
