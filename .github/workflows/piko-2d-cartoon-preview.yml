@@ -47,10 +47,16 @@ jobs:
           python3 scripts/qc_video.py renders/piko-2d-cartoon.mp4 \
             --min-seconds 5 --max-seconds 10 --width 720 --height 1280
 
+      - name: Prepare first-frame visual review
+        run: |
+          cp renders/piko-2d-frames/frame_0000.png renders/piko-2d-cartoon-first-frame.png
+
       - name: Upload preview only after QC passes
         uses: actions/upload-artifact@v4
         with:
           name: piko-2d-cartoon-preview
-          path: renders/piko-2d-cartoon.mp4
+          path: |
+            renders/piko-2d-cartoon.mp4
+            renders/piko-2d-cartoon-first-frame.png
           if-no-files-found: error
           retention-days: 1
