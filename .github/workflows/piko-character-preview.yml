@@ -1,4 +1,4 @@
-name: Piko Character V1 Preview
+name: Piko Character V2 Preview
 
 on:
   workflow_dispatch:
@@ -29,9 +29,9 @@ jobs:
       - name: Upload Blender project and preview
         uses: actions/upload-artifact@v4
         with:
-          name: piko-character-v1-review
+          name: piko-character-v2-review
           path: |
-            output/piko-character-v1.blend
-            output/piko-character-v1.png
+            output/piko-character-v2.blend
+            output/piko-character-v2.png
           if-no-files-found: error
           retention-days: 1
