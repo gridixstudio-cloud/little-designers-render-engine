@@ -9,6 +9,11 @@ on:
         default: "8"
         type: choice
         options: ["5", "8", "10"]
+  pull_request:
+    paths:
+      - "scripts/render_piko_2d.py"
+      - "scripts/qc_video.py"
+      - ".github/workflows/piko-2d-cartoon-preview.yml"
 
 permissions:
   contents: read
@@ -19,7 +24,7 @@ concurrency:
 
 jobs:
   render-and-qc:
-    # Manual only. No schedule, no paid APIs, no secrets.
+    # PR validation and manual preview only. No schedule, no paid APIs, no secrets.
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -33,7 +38,7 @@ jobs:
 
       - name: Render 2D Cartoon Piko
         run: |
-          python3 scripts/render_piko_2d.py --output-dir renders/piko-2d-frames --seconds "${{ inputs.duration }}" --fps 12
+          python3 scripts/render_piko_2d.py --output-dir renders/piko-2d-frames --seconds "${{ inputs.duration || '8' }}" --fps 12
 
       - name: Encode MP4 with silent audio track
         run: |
