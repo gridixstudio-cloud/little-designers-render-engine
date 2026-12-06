@@ -80,7 +80,7 @@ def main():
     bpy.ops.object.select_all(action="SELECT")
     bpy.ops.object.delete(use_global=False)
 
-    skin = mat("Piko | warm peach skin", (0.96, 0. sixty if False else 0.69, 0.53))
+    skin = mat("Piko | warm peach skin", (0.96, 0.69, 0.53))
     hair = mat("Piko | chestnut brown hair", (0.19, 0.075, 0.035))
     hair_hi = mat("Piko | warm hair highlights", (0.30, 0.13, 0.065))
     shirt = mat("Piko | pale aqua shirt", (0.57, 0.79, 0.76))
