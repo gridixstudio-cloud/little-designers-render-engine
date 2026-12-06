@@ -67,13 +67,13 @@ def main():
     # Detect frozen video by sampling thumbnails and comparing perceptual pixel change.
     if video and duration > 1:
         try:
-            probe = run([
+            probe = subprocess.run([
                 "ffmpeg", "-v", "error", "-i", str(path),
                 "-vf", "fps=1,scale=64:64,format=gray",
                 "-frames:v", "8", "-f", "rawvideo", "-"
-            ])
+            ], check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
             frame_size = 64 * 64
-            raw = probe.stdout.encode("latin1", errors="ignore")
+            raw = probe.stdout
             frames = [raw[i:i + frame_size] for i in range(0, len(raw), frame_size) if len(raw[i:i + frame_size]) == frame_size]
             if len(frames) >= 2:
                 diffs = []
