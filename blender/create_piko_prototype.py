@@ -186,17 +186,21 @@ def main():
     scene.render.resolution_percentage = 100
     scene.render.fps = fps
     scene.world.color = (0.12, 0.12, 0.12)
-    scene.render.image_settings.file_format = "FFMPEG"
-    scene.render.ffmpeg.format = "MPEG4"
-    scene.render.ffmpeg.codec = "H264"
-    scene.render.ffmpeg.constant_rate_factor = "MEDIUM"
-    scene.render.filepath = os.path.abspath(args.output)
-    os.makedirs(os.path.dirname(scene.render.filepath), exist_ok=True)
+    # Render lossless PNG frames; FFmpeg performs MP4 encoding in the workflow.
+    # Blender 5.x no longer exposes FFMPEG as an image file format.
+    output_path = os.path.abspath(args.output)
+    output_dir = os.path.dirname(output_path)
+    output_stem = os.path.splitext(os.path.basename(output_path))[0]
+    frames_dir = os.path.join(output_dir, output_stem + "_frames")
+    os.makedirs(frames_dir, exist_ok=True)
+    scene.render.image_settings.file_format = "PNG"
+    scene.render.image_settings.color_mode = "RGB"
+    scene.render.filepath = os.path.join(frames_dir, "frame_")
     scene.render.use_file_extension = True
 
     scene.frame_set(1)
     bpy.ops.render.render(animation=True)
-    print(f"RENDER_DONE: {scene.render.filepath}")
+    print(f"RENDER_DONE: {frames_dir}")
 
 
 if __name__ == "__main__":
