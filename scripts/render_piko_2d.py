@@ -37,7 +37,6 @@ def draw_piko(frame, t, total):
     bob = int(7 * math.sin(t * math.tau * 1.2))
     wave = max(0.0, min(1.0, (t - 0.9) / 0.7))
     wave *= max(0.0, min(1.0, (total - t) / 0.35))
-    swing = math.sin(t * math.tau * 2.5) * 0.78 * wave
     cx, yoff = 360, bob
 
     # Legs, shoes and shorts.
@@ -56,17 +55,33 @@ def draw_piko(frame, t, total):
     line(d, [(260, 655+yoff), (225, 760+yoff), (235, 820+yoff)], "#F2BFA5", 34)
     ellipse(d, (211, 800+yoff, 258, 850+yoff), "#F2BFA5")
 
-    # Right arm raised and wrist/hand waving.
+    # Right arm: shoulder stays anchored while elbow and forearm swing
+    # through a broad, readable wave. The palm turns with the forearm.
     shoulder = (455, 650+yoff)
-    elbow = (500 + int(28*math.sin(swing)), 570+yoff)
-    wrist = (525 + int(48*math.sin(swing)), 475+yoff)
+    upper_angle = -1.02 + 0.10 * math.sin(t * math.tau * 1.25) * wave
+    forearm_angle = -1.72 + 0.62 * math.sin(t * math.tau * 2.0) * wave
+    upper_len, forearm_len = 100, 112
+    elbow = (
+        shoulder[0] + int(math.cos(upper_angle) * upper_len),
+        shoulder[1] + int(math.sin(upper_angle) * upper_len),
+    )
+    wrist = (
+        elbow[0] + int(math.cos(forearm_angle) * forearm_len),
+        elbow[1] + int(math.sin(forearm_angle) * forearm_len),
+    )
     line(d, [shoulder, elbow, wrist], "#F2BFA5", 34)
-    ellipse(d, (wrist[0]-27, wrist[1]-28, wrist[0]+27, wrist[1]+28), "#F2BFA5")
-    # Four simple fingers, fanned slightly.
+    ellipse(d, (wrist[0]-29, wrist[1]-29, wrist[0]+29, wrist[1]+29), "#F2BFA5")
+    # Four separated fingers fan from the palm and flex subtly as it waves.
+    palm_angle = forearm_angle - math.pi / 2
     for i in range(4):
-        dx = -24 + i*16
-        finger_sway = int(8*math.sin(t*math.tau*3 + i)*wave)
-        line(d, [(wrist[0]+dx, wrist[1]-12), (wrist[0]+dx+finger_sway, wrist[1]-65-abs(1-i)*4)], "#F2BFA5", 13)
+        spread = (i - 1.5) * 0.22
+        finger_angle = palm_angle + spread + 0.10 * math.sin(t * math.tau * 2.0 + i) * wave
+        finger_len = 58 if i in (1, 2) else 50
+        start = (wrist[0] + int(math.cos(palm_angle) * 10 * (i-1.5)),
+                 wrist[1] + int(math.sin(palm_angle) * 10 * (i-1.5)))
+        end = (start[0] + int(math.cos(finger_angle) * finger_len),
+               start[1] + int(math.sin(finger_angle) * finger_len))
+        line(d, [start, end], "#F2BFA5", 13)
 
     # Apron skirt, bib, straps, pockets.
     rounded(d, (270, 610+yoff, 450, 875+yoff), 30, "#FFF5DF", "#D8C9AA", 4)
