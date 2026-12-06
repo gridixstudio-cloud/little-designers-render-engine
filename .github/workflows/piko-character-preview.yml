@@ -1,0 +1,37 @@
+name: Piko Character V1 Preview
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: piko-character-preview
+  cancel-in-progress: true
+
+jobs:
+  build-preview:
+    # Manual only. Verify this runner is eligible for zero-charge use before dispatch.
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Install Blender
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y blender libegl1 libegl-mesa0 libgl1 libgl1-mesa-dri
+      - name: Build editable Piko V1 and render preview
+        run: |
+          mkdir -p output
+          timeout 240s blender --background --python blender/create_piko_master_v1.py -- --output-dir output
+      - name: Upload Blender project and preview
+        uses: actions/upload-artifact@v4
+        with:
+          name: piko-character-v1-review
+          path: |
+            output/piko-character-v1.blend
+            output/piko-character-v1.png
+          if-no-files-found: error
+          retention-days: 1
