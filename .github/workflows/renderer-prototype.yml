@@ -39,10 +39,9 @@ jobs:
           mkdir -p renders
           blender --background --python blender/create_piko_prototype.py -- --output renders/piko-prototype.mp4 --seconds "${{ inputs.duration }}"
 
-      - name: Add silent audio track for container validation
+      - name: Encode PNG frames to MP4 and add silent audio
         run: |
-          ffmpeg -y -i renders/piko-prototype.mp4 -f lavfi -i anullsrc=channel_layout=stereo:sample_rate=44100 -shortest -c:v copy -c:a aac -b:a 96k renders/piko-prototype-with-audio.mp4
-          mv renders/piko-prototype-with-audio.mp4 renders/piko-prototype.mp4
+          ffmpeg -y -framerate 24 -i renders/piko-prototype_frames/frame_%04d.png -f lavfi -i anullsrc=channel_layout=stereo:sample_rate=44100 -shortest -c:v libx264 -preset veryfast -crf 23 -pix_fmt yuv420p -c:a aac -b:a 96k -movflags +faststart renders/piko-prototype.mp4
 
       - name: Run QC (upload is intentionally not implemented)
         run: |
