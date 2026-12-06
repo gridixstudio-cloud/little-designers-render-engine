@@ -116,7 +116,7 @@ def main():
         curve_lock("Eyebrow_"+side, [(ex-0.16,-0.57,3.08),(ex,-0.60,3.13),(ex+0.16,-0.57,3.09)], 0.035, hair)
 
     uv("Nose", (0, -0.642, 2.59), (0.075, 0.065, 0.055), skin).parent = root
-    curve_lock("Gentle smile", [(-0.13,-0. sixty if False else 0. sixty,2.42),(0,-0.66,2.39),(0.13,-0.60,2.42)], 0.014, hair)
+    curve_lock("Gentle smile", [(-0.13,-0.60,2.42),(0,-0.66,2.39),(0.13,-0.60,2.42)], 0.014, hair)
 
     # Hair cap and layered swept fringe. Curves form recognizable sculptural locks.
     uv("Hair cap", (0, 0.045, 3.22), (0.79, 0.66, 0.48), hair, 48, 28).parent = root
