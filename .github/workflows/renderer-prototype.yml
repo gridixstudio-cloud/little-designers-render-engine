@@ -6,7 +6,7 @@ on:
       duration:
         description: "Prototype duration in seconds (5-10)"
         required: true
-        default: "8"
+        default: "5"
         type: choice
         options:
           - "5"
@@ -18,13 +18,13 @@ permissions:
 
 concurrency:
   group: renderer-prototype
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   render-and-qc:
-    # Manual only. Verify runner eligibility and account billing before starting.
+    # Manual-only diagnostic render. No scheduled production or paid services.
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 10
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -32,22 +32,20 @@ jobs:
       - name: Install Blender and FFmpeg
         run: |
           sudo apt-get update
-          sudo apt-get install -y blender ffmpeg libegl1 libegl-mesa0 libgl1-mesa-dri
+          sudo apt-get install -y blender ffmpeg
 
-      - name: Render procedural Piko blockout
-        env:
-          LIBGL_ALWAYS_SOFTWARE: "1"
+      - name: Render lightweight Piko blockout (Workbench)
         run: |
           mkdir -p renders
-          blender --background --python blender/create_piko_prototype.py -- --output renders/piko-prototype.mp4 --seconds "${{ inputs.duration }}"
+          timeout 180s blender --background --python blender/create_piko_prototype.py -- --output renders/piko-prototype.mp4 --seconds "${{ inputs.duration }}" --fps 12
 
       - name: Encode PNG frames to MP4 and add silent audio
         run: |
-          ffmpeg -y -framerate 24 -i renders/piko-prototype_frames/frame_%04d.png -f lavfi -i anullsrc=channel_layout=stereo:sample_rate=44100 -shortest -c:v libx264 -preset veryfast -crf 23 -pix_fmt yuv420p -c:a aac -b:a 96k -movflags +faststart renders/piko-prototype.mp4
+          ffmpeg -y -framerate 12 -i renders/piko-prototype_frames/frame_%04d.png -f lavfi -i anullsrc=channel_layout=stereo:sample_rate=44100 -shortest -c:v libx264 -preset ultrafast -crf 25 -pix_fmt yuv420p -c:a aac -b:a 96k -movflags +faststart renders/piko-prototype.mp4
 
       - name: Run QC (upload is intentionally not implemented)
         run: |
-          python3 scripts/qc_video.py renders/piko-prototype.mp4 --min-seconds 5 --max-seconds 10 --width 720 --height 1280
+          python3 scripts/qc_video.py renders/piko-prototype.mp4 --min-seconds 5 --max-seconds 10 --width 360 --height 640
 
       - name: Upload prototype artifact only after QC passes
         uses: actions/upload-artifact@v4
