@@ -37,7 +37,7 @@ def draw_piko(frame, t, total):
     bob = int(7 * math.sin(t * math.tau * 1.2))
     wave = max(0.0, min(1.0, (t - 0.9) / 0.7))
     wave *= max(0.0, min(1.0, (total - t) / 0.35))
-    swing = math.sin(t * math.tau * 2.5) * 0.48 * wave
+    swing = math.sin(t * math.tau * 2.5) * 0.78 * wave
     cx, yoff = 360, bob
 
     # Legs, shoes and shorts.
@@ -98,7 +98,7 @@ def draw_piko(frame, t, total):
     line(d, [(375,280+yoff),(430,245+yoff),(465,270+yoff)], "#875334", 8)
 
     # Eyes, pupils, cheeks, nose and smile.
-    blink = (int(t*2.2) % 5 == 0 and (t*2.2) % 1 < 0.12)
+    blink_phase = (t * 2.2 + 0.9) % 3.6\n    blink = (blink_phase < 0.11)
     for ex in (305, 415):
         if blink:
             line(d, [(ex-22, 390+yoff),(ex+22,390+yoff)], "#493024", 7)
